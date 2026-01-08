@@ -75,4 +75,5 @@ notebooks/
 ### Folders I don't want to track
 scripts/
 legacy/
+html/
 

@@ -84,7 +84,7 @@ pip install -e .
 ### Usage CLI principal
 ```bash
 # 1. Extraction basique vers JSONL
-extraction-cli extract /path/to/html -o export.jsonl
+extraction-cli extract /path/to/html_folder/ -o export.jsonl
 
 # 2. Extraction vers CSV avec traitement parallèle
 extraction-cli extract /path/to/html -f csv --csv-format extended -o export.csv --processes 4

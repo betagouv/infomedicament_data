@@ -82,6 +82,8 @@ class RCPExtractor:
         # Chemins valides basés sur DocPath
         valid_docpaths = set(self._spec_doc_df["DocPath"].values)
 
+        print(valid_docpaths.pop())
+
         # Filtrer seulement les fichiers présents dans la base
         valid_files = [file for file in all_html_files if file.name in valid_docpaths]
 
@@ -169,6 +171,7 @@ class RCPExtractor:
         data_list = []
         if self.max_workers and self.max_workers > 1:
             # Traitement parallèle
+            logger.info(f"Utilisation de {self.max_workers} workers pour le traitement parallèle")
             with ProcessPoolExecutor(max_workers=self.max_workers) as executor:
                 futures = [
                     executor.submit(self.process_single_file, html_file) for html_file in html_files
@@ -179,6 +182,7 @@ class RCPExtractor:
                     if result:
                         data_list.append(result)
         else:
+            logger.info("Traitement séquentiel.")
             # Traitement séquentiel
             for html_file in tqdm(html_files, desc="Extraction"):
                 result = self.process_single_file(html_file)

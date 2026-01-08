@@ -7,7 +7,6 @@ pour toutes les opérations d'extraction.
 
 import argparse
 import logging
-import os
 import sys
 from pathlib import Path
 
@@ -111,10 +110,10 @@ def create_parser():
 Exemples d'utilisation:
 
   # Extraction basique vers JSONL
-  python cli.py extract /path/to/html -o export.jsonl
+  python cli.py extract /path/to/html/ -o export.jsonl
 
   # Extraction vers CSV avec traitement parallèle
-  python cli.py extract /path/to/html -o export.csv -f csv --processes 4
+  python cli.py extract /path/to/html/ -o export.csv -f csv --processes 4
 
   # Extraction des composants pour une liste de SpecIds
   python cli.py components spec_ids.txt -o composants.csv
@@ -168,7 +167,7 @@ Exemples d'utilisation:
         "-p",
         "--processes",
         type=int,
-        default=os.cpu_count(),
+        default=1,
         help="Nombre de processus parallèles",
     )
 
