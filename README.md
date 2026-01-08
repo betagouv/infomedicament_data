@@ -70,34 +70,36 @@ extraction/
 ## 🚀 Installation et usage rapide
 
 ### Installation
+
+On utilise :
+- Python3.12+
+- Poetry (Install via pipx install poetry or follow the official guide)
+
 ```bash
-# Dépendances principales
-pip install beautifulsoup4 chardet mysql-connector-python pandas tqdm lxml
-
-# Pour le développement
-pip install pytest pytest-mock pytest-cov black ruff jupyter
-
-# Installation du module
-pip install -e .
+# Install dependencies and project into a virtual environment
+poetry install
 ```
 
 ### Usage CLI principal
+
 ```bash
 # 1. Extraction basique vers JSONL
-extraction-cli extract /path/to/html_folder/ -o export.jsonl
+poetry run extraction-cli extract /path/to/html_folder/ -o export.jsonl
 
 # 2. Extraction vers CSV avec traitement parallèle
-extraction-cli extract /path/to/html -f csv --csv-format extended -o export.csv --processes 4
+poetry run extraction-cli extract /path/to/html -f csv --csv-format extended -o export.csv --processes 4
 
 # 3. Extraction composants pour liste SpecIds
-extraction-cli components spec_ids.txt -o composants.csv
+poetry run extraction-cli components spec_ids.txt -o composants.csv
 
 # 4. Analyse top consultés (80% couverture)
-extraction-cli analytics consultations.csv -c 80 -o top_specs.txt
+poetry run extraction-cli analytics consultations.csv -c 80 -o top_specs.txt
 
 # 5. Génération rapport analytics
-extraction-cli report consultations.csv -o rapport.md
+poetry run extraction-cli report consultations.csv -o rapport.md
 ```
+
+(Vous pouvez vous épargner le `poetry run` en rentrant dans votre venv via `$(poetry env info --path)/bin/activate`)
 
 ### Usage API Python
 ```python

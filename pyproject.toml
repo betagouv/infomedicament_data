@@ -1,39 +1,32 @@
 [build-system]
-requires = ["setuptools>=61.0", "wheel"]
-build-backend = "setuptools.build_meta"
+requires = ["poetry-core>=1.0.0"]
+build-backend = "poetry.core.masonry.api"
 
-[project]
+[tool.poetry]
 name = "extraction"
 version = "1.0.0"
 description = "Module d'extraction de données RCP"
-authors = [
-    {name = "Extraction Team", email = "dev@infomedicaments.fr"}
-]
+authors = ["Extraction Team <dev@infomedicaments.fr>"]
 readme = "README.md"
-requires-python = ">=3.12"
-dependencies = [
-    "beautifulsoup4>=4.12.0",
-    "chardet>=5.0.0",
-    "mysql-connector-python>=8.0.0",
-    "pandas>=2.0.0",
-    "tqdm>=4.65.0",
-    "lxml>=4.9.0"
-]
+packages = [{include = "extraction"}]
 
-[project.optional-dependencies]
-dev = [
-    "pytest>=7.0.0",
-    "pytest-mock>=3.10.0",
-    "pytest-cov>=4.0.0",
-    "ruff>=0.1.0"
-]
+[tool.poetry.dependencies]
+python = "^3.12"
+beautifulsoup4 = "^4.12.0"
+chardet = "^5.0.0"
+mysql-connector-python = "^8.0.0"
+pandas = "^2.0.0"
+tqdm = "^4.65.0"
+lxml = "^4.9.0"
 
-[project.scripts]
+[tool.poetry.group.dev.dependencies]
+pytest = "^7.0.0"
+pytest-mock = "^3.10.0"
+pytest-cov = "^4.0.0"
+ruff = "^0.1.0"
+
+[tool.poetry.scripts]
 extraction-cli = "extraction.cli:main"
-
-[tool.setuptools.packages.find]
-where = ["."]
-include = ["extraction*"]
 
 [tool.ruff]
 line-length = 100
