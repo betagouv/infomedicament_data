@@ -78,7 +78,7 @@ class TestDatabaseConnector:
 
     @patch("extraction.database.mysql.connector.connect")
     def test_context_manager(self, mock_connect, connector):
-        """Test utilisation en context manager."""
+        """Test utilisation en context manager. On vérifie notamment que la connexion se ferme."""
         mock_connection = Mock()
         mock_connection.is_connected.return_value = True
         mock_connect.return_value = mock_connection
@@ -91,7 +91,9 @@ class TestDatabaseConnector:
     @patch("extraction.database.pd.read_sql")
     @patch("extraction.database.mysql.connector.connect")
     def test_load_spec_doc_mapping(self, mock_connect, mock_read_sql, connector):
-        """Test chargement du mapping SpecId/DocPath."""
+        """Test chargement du mapping SpecId/DocPath.
+        On teste notamment le format du DataFrame retourné.
+        """
         mock_connection = MagicMock()
         mock_connect.return_value = mock_connection
 
@@ -114,7 +116,10 @@ class TestDatabaseConnector:
 
     @patch("extraction.database.mysql.connector.connect")
     def test_fetch_components_for_spec(self, mock_connect, connector):
-        """Test récupération des composants pour un SpecId."""
+        """Test récupération des composants pour un SpecId.
+        Il y a plusieurs composants possibles par SpecId. On vérifie que le code
+        itère bien sur le curseur quand c'est le cas.
+        """
         mock_connection = MagicMock()
         mock_cursor = MagicMock()
         mock_connection.cursor.return_value = mock_cursor
