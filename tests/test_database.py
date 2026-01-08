@@ -1,6 +1,6 @@
 """Tests pour le module database."""
 
-from unittest.mock import Mock, patch
+from unittest.mock import MagicMock, Mock, patch
 
 import pandas as pd
 import pytest
@@ -60,7 +60,7 @@ class TestDatabaseConnector:
     @patch("extraction.database.mysql.connector.connect")
     def test_connect_success(self, mock_connect, connector):
         """Test connexion réussie."""
-        mock_connection = Mock()
+        mock_connection = MagicMock()
         mock_connect.return_value = mock_connection
 
         result = connector.connect()
@@ -92,7 +92,7 @@ class TestDatabaseConnector:
     @patch("extraction.database.mysql.connector.connect")
     def test_load_spec_doc_mapping(self, mock_connect, mock_read_sql, connector):
         """Test chargement du mapping SpecId/DocPath."""
-        mock_connection = Mock()
+        mock_connection = MagicMock()
         mock_connect.return_value = mock_connection
 
         # Mock du DataFrame retourné
@@ -115,10 +115,14 @@ class TestDatabaseConnector:
     @patch("extraction.database.mysql.connector.connect")
     def test_fetch_components_for_spec(self, mock_connect, connector):
         """Test récupération des composants pour un SpecId."""
-        mock_connection = Mock()
-        mock_cursor = Mock()
+        mock_connection = MagicMock()
+        mock_cursor = MagicMock()
         mock_connection.cursor.return_value = mock_cursor
         mock_connect.return_value = mock_connection
+        # This ensures 'with self.connect() as conn' returns themock_connection
+        mock_connection.__enter__.return_value = mock_connection
+        # This ensures 'with conn.cursor() as cursor' returns the mock_cursor
+        mock_cursor.__enter__.return_value = mock_cursor
 
         # Mock des résultats
         mock_cursor.fetchall.return_value = [
@@ -137,10 +141,15 @@ class TestDatabaseConnector:
     @patch("extraction.database.mysql.connector.connect")
     def test_get_spec_id_from_docpath(self, mock_connect, connector):
         """Test récupération SpecId depuis DocPath."""
-        mock_connection = Mock()
-        mock_cursor = Mock()
+        mock_connection = MagicMock()
+        mock_cursor = MagicMock()
         mock_connection.cursor.return_value = mock_cursor
         mock_connect.return_value = mock_connection
+
+        # This ensures 'with self.connect() as conn' returns themock_connection
+        mock_connection.__enter__.return_value = mock_connection
+        # This ensures 'with conn.cursor() as cursor' returns the mock_cursor
+        mock_cursor.__enter__.return_value = mock_cursor
 
         # Mock résultat trouvé
         mock_cursor.fetchone.return_value = (123456,)
@@ -156,10 +165,14 @@ class TestDatabaseConnector:
     @patch("extraction.database.mysql.connector.connect")
     def test_validate_spec_ids(self, mock_connect, connector):
         """Test validation des SpecIds."""
-        mock_connection = Mock()
-        mock_cursor = Mock()
+        mock_connection = MagicMock()
+        mock_cursor = MagicMock()
         mock_connection.cursor.return_value = mock_cursor
         mock_connect.return_value = mock_connection
+        # This ensures 'with self.connect() as conn' returns themock_connection
+        mock_connection.__enter__.return_value = mock_connection
+        # This ensures 'with conn.cursor() as cursor' returns the mock_cursor
+        mock_cursor.__enter__.return_value = mock_cursor
 
         # Mock des SpecIds valides
         mock_cursor.fetchall.return_value = [(123456,), (789012,)]
