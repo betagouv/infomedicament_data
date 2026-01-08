@@ -213,11 +213,10 @@ pytest tests/ --cov=extraction --cov-report=html
 
 ### Outils qualité
 ```bash
-# Formatage code
-black extraction/ tests/
 
-# Linting
-ruff check extraction/ tests/
+# Linting et formattage
+ruff check
+ruff format
 
 # Type checking (optionnel)
 mypy extraction/

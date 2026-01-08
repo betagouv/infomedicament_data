@@ -1,6 +1,7 @@
 """Tests pour le module image_processor."""
 
 import pytest
+
 from extraction.image_processor import ImageProcessor
 
 
@@ -14,27 +15,33 @@ class TestImageProcessor:
 
     def test_process_images_in_html(self, processor):
         """Test traitement des images dans HTML."""
-        html_content = '''
+        html_content = """
         <p class="AmmCorpsTexte">
             Voici une image: <img src="../images/test.png" alt="Test">
         </p>
-        '''
+        """
 
         processed = processor.process_images_in_html(html_content)
 
         # Vérifier que l'URL relative a été convertie
         assert "../images/test.png" not in processed
-        assert "https://cellar-c2.services.clever-cloud.com/info-medicaments/exports/images/test.png" in processed
-        assert '<img src="https://cellar-c2.services.clever-cloud.com/info-medicaments/exports/images/test.png" alt="Test" />' in processed
+        assert (
+            "https://cellar-c2.services.clever-cloud.com/info-medicaments/exports/images/test.png"
+            in processed
+        )
+        assert (
+            '<img src="https://cellar-c2.services.clever-cloud.com/'
+            'info-medicaments/exports/images/test.png" alt="Test" />' in processed
+        )
 
     def test_process_images_multiple(self, processor):
         """Test traitement de multiples images."""
-        html_content = '''
+        html_content = """
         <p>
             <img src="../images/img1.jpg" class="image">
             <img alt="Test" src="../images/img2.png">
         </p>
-        '''
+        """
 
         processed = processor.process_images_in_html(html_content)
 
@@ -46,7 +53,7 @@ class TestImageProcessor:
 
     def test_process_images_no_images(self, processor):
         """Test avec HTML sans images."""
-        html_content = '<p>Texte sans images</p>'
+        html_content = "<p>Texte sans images</p>"
         processed = processor.process_images_in_html(html_content)
         assert processed == html_content
 
@@ -57,11 +64,11 @@ class TestImageProcessor:
 
     def test_extract_image_urls(self, processor):
         """Test extraction des URLs d'images."""
-        html_content = '''
+        html_content = """
         <img src="image1.jpg">
         <img alt="test" src="https://example.com/image2.png">
         <p>Texte</p>
-        '''
+        """
 
         urls = processor.extract_image_urls(html_content)
         assert len(urls) == 2
@@ -82,11 +89,11 @@ class TestImageProcessor:
 
     def test_count_images_in_content(self, processor):
         """Test comptage des images."""
-        html_content = '''
+        html_content = """
         <img src="img1.jpg">
         <p>Texte</p>
         <img src="img2.png" alt="test">
-        '''
+        """
 
         count = processor.count_images_in_content(html_content)
         assert count == 2
@@ -97,16 +104,16 @@ class TestImageProcessor:
 
     def test_get_image_info(self, processor):
         """Test récupération d'informations détaillées."""
-        html_content = '''
+        html_content = """
         <img src="../images/rel1.jpg">
         <img src="https://example.com/abs1.png">
         <img src="../images/rel2.gif">
-        '''
+        """
 
         info = processor.get_image_info(html_content)
 
-        assert info['count'] == 3
-        assert info['relative_count'] == 2
-        assert info['absolute_count'] == 1
-        assert len(info['relative_urls']) == 2
-        assert len(info['absolute_urls']) == 1
+        assert info["count"] == 3
+        assert info["relative_count"] == 2
+        assert info["absolute_count"] == 1
+        assert len(info["relative_urls"]) == 2
+        assert len(info["absolute_urls"]) == 1

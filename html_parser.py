@@ -7,7 +7,6 @@ depuis les fichiers HTML des RCP (Résumé des Caractéristiques du Produit).
 
 import logging
 from pathlib import Path
-from typing import Dict, List, Optional
 
 import chardet
 from bs4 import BeautifulSoup
@@ -21,37 +20,34 @@ class RCPParser:
     def __init__(self):
         """Initialise l'analyseur RCP."""
         self.sections_map = {
-            'RcpSecuritePreclinique': 'securite_preclinique',
-            'RcpPrecEmpl': 'precautions_emploi',
-            'RcpDenomination': 'denomination',
-            'RcpContreindications': 'contre_indications',
-            'RcpFertGrossAllait': 'fertilite_grossesse_allaitement'
+            "RcpSecuritePreclinique": "securite_preclinique",
+            "RcpPrecEmpl": "precautions_emploi",
+            "RcpDenomination": "denomination",
+            "RcpContreindications": "contre_indications",
+            "RcpFertGrossAllait": "fertilite_grossesse_allaitement",
         }
 
     def detect_encoding(self, file_path: Path) -> str:
         """Détecte l'encodage d'un fichier HTML."""
         try:
-            with open(file_path, 'rb') as f:
+            with open(file_path, "rb") as f:
                 raw_data = f.read()
                 result = chardet.detect(raw_data)
-                encoding = result.get('encoding') or 'utf-8'
+                encoding = result.get("encoding") or "utf-8"
                 logger.debug(f"Encodage détecté pour {file_path}: {encoding}")
                 return encoding
         except Exception as e:
             logger.warning(f"Erreur détection encodage {file_path}: {e}")
-            return 'utf-8'
+            return "utf-8"
 
     def parse_html_file(self, file_path: Path) -> BeautifulSoup:
         """Parse un fichier HTML avec détection d'encodage."""
         encoding = self.detect_encoding(file_path)
 
         try:
-            with open(file_path, 'rb') as f:
+            with open(file_path, "rb") as f:
                 raw_data = f.read()
-                soup = BeautifulSoup(
-                    raw_data.decode(encoding, errors='ignore'),
-                    'html.parser'
-                )
+                soup = BeautifulSoup(raw_data.decode(encoding, errors="ignore"), "html.parser")
                 return soup
         except Exception as e:
             logger.error(f"Erreur parsing HTML {file_path}: {e}")
@@ -61,15 +57,15 @@ class RCPParser:
         """Extrait le code CIS depuis le nom de fichier."""
         filename = file_path.name
         # Format: R123456.htm ou N123456.htm
-        if filename.startswith(('R', 'N')):
-            cis = filename[1:].split('.htm')[0]
+        if filename.startswith(("R", "N")):
+            cis = filename[1:].split(".htm")[0]
             return cis
-        return filename.split('.htm')[0]
+        return filename.split(".htm")[0]
 
-    def extract_section_by_anchor(self, soup: BeautifulSoup, anchor_name: str) -> List[str]:
+    def extract_section_by_anchor(self, soup: BeautifulSoup, anchor_name: str) -> list[str]:
         """Extrait une section RCP par nom d'ancre."""
         contents = []
-        anchor = soup.find('a', attrs={'name': anchor_name})
+        anchor = soup.find("a", attrs={"name": anchor_name})
 
         if not anchor:
             logger.debug(f"Ancre {anchor_name} non trouvée")
@@ -79,20 +75,20 @@ class RCPParser:
         if not parent:
             return contents
 
-        next_p = parent.find_next('p')
-        while next_p and 'AmmCorpsTexte' in next_p.get('class', []):
+        next_p = parent.find_next("p")
+        while next_p and "AmmCorpsTexte" in next_p.get("class", []):
             text = next_p.get_text(strip=True)
             if text:
                 contents.append(text)
-            next_p = next_p.find_next_sibling('p')
+            next_p = next_p.find_next_sibling("p")
 
         logger.debug(f"Section {anchor_name}: {len(contents)} paragraphes extraits")
         return contents
 
-    def extract_section_html(self, soup: BeautifulSoup, anchor_name: str) -> List[str]:
+    def extract_section_html(self, soup: BeautifulSoup, anchor_name: str) -> list[str]:
         """Extrait une section RCP avec HTML préservé."""
         contents = []
-        anchor = soup.find('a', attrs={'name': anchor_name})
+        anchor = soup.find("a", attrs={"name": anchor_name})
 
         if not anchor:
             return contents
@@ -101,28 +97,28 @@ class RCPParser:
         if not parent:
             return contents
 
-        next_p = parent.find_next('p')
-        while next_p and 'AmmCorpsTexte' in next_p.get('class', []):
+        next_p = parent.find_next("p")
+        while next_p and "AmmCorpsTexte" in next_p.get("class", []):
             html_content = str(next_p)
             if html_content.strip():
                 contents.append(html_content)
-            next_p = next_p.find_next_sibling('p')
+            next_p = next_p.find_next_sibling("p")
 
         return contents
 
     def extract_denomination(self, soup: BeautifulSoup) -> str:
         """Extrait la dénomination du médicament."""
-        anchor = soup.find('a', attrs={'name': 'RcpDenomination'})
+        anchor = soup.find("a", attrs={"name": "RcpDenomination"})
         if anchor:
             parent = anchor.find_parent()
-            next_p = parent.find_next('p', class_='AmmCorpsTexteGras')
+            next_p = parent.find_next("p", class_="AmmCorpsTexteGras")
             if next_p:
                 return next_p.get_text(strip=True)
         return ""
 
     def extract_code_atc(self, soup: BeautifulSoup) -> str:
         """Extrait le code ATC."""
-        paragraphs = soup.find_all('p', class_='AmmCorpsTexteGras')
+        paragraphs = soup.find_all("p", class_="AmmCorpsTexteGras")
         for p in paragraphs:
             text = p.get_text(strip=True)
             if "code ATC : " in text:
@@ -130,14 +126,14 @@ class RCPParser:
                 return code_atc
         return ""
 
-    def extract_all_sections(self, soup: BeautifulSoup) -> Dict[str, List[str]]:
+    def extract_all_sections(self, soup: BeautifulSoup) -> dict[str, list[str]]:
         """Extrait toutes les sections définies."""
         sections = {}
         for anchor_name, section_key in self.sections_map.items():
             sections[section_key] = self.extract_section_by_anchor(soup, anchor_name)
         return sections
 
-    def parse_rcp_file(self, file_path: Path) -> Dict:
+    def parse_rcp_file(self, file_path: Path) -> dict:
         """Parse complètement un fichier RCP."""
         try:
             soup = self.parse_html_file(file_path)
@@ -149,11 +145,11 @@ class RCPParser:
             sections = self.extract_all_sections(soup)
 
             result = {
-                'cis': cis,
-                'file_path': str(file_path),
-                'denomination': denomination,
-                'code_atc': code_atc,
-                **sections
+                "cis": cis,
+                "file_path": str(file_path),
+                "denomination": denomination,
+                "code_atc": code_atc,
+                **sections,
             }
 
             logger.info(f"RCP parsé avec succès: {file_path.name} (CIS: {cis})")

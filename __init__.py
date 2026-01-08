@@ -9,12 +9,12 @@ Ce module fournit des outils pour :
 - Gérer les composants et substances médicamenteuses
 """
 
-from .html_parser import RCPParser
-from .database import DatabaseConfig, DatabaseConnector
-from .image_processor import ImageProcessor
-from .data_exporter import DataExporter
 from .analytics import AnalyticsProcessor
+from .data_exporter import DataExporter
+from .database import DatabaseConfig, DatabaseConnector
 from .extractor import RCPExtractor
+from .html_parser import RCPParser
+from .image_processor import ImageProcessor
 
 __version__ = "1.0.0"
 __all__ = [
@@ -24,5 +24,5 @@ __all__ = [
     "ImageProcessor",
     "DataExporter",
     "AnalyticsProcessor",
-    "RCPExtractor"
+    "RCPExtractor",
 ]

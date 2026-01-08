@@ -7,7 +7,6 @@ contenant les métadonnées des médicaments et leurs composants.
 
 import logging
 from dataclasses import dataclass
-from typing import Dict, List, Optional, Tuple
 
 import mysql.connector
 import pandas as pd
@@ -18,6 +17,7 @@ logger = logging.getLogger(__name__)
 @dataclass
 class DatabaseConfig:
     """Configuration de connexion à la base de données."""
+
     host: str = "localhost"
     port: int = 3306
     user: str = "root"
@@ -25,15 +25,15 @@ class DatabaseConfig:
     database: str = "pdbm_bdd"
     charset: str = "utf8mb4"
 
-    def get_connection_params(self) -> Dict:
+    def get_connection_params(self) -> dict:
         """Retourne les paramètres de connexion."""
         return {
-            'host': self.host,
-            'port': self.port,
-            'user': self.user,
-            'password': self.password,
-            'database': self.database,
-            'charset': self.charset
+            "host": self.host,
+            "port": self.port,
+            "user": self.user,
+            "password": self.password,
+            "database": self.database,
+            "charset": self.charset,
         }
 
 
@@ -100,7 +100,7 @@ class DatabaseConnector:
             logger.error(f"Erreur chargement mapping elements: {e}")
             raise
 
-    def load_composants_global(self) -> Dict[int, List[Tuple]]:
+    def load_composants_global(self) -> dict[int, list[tuple]]:
         """Charge tous les composants par SpecId."""
         query = """
             SELECT Composant.*, Subs_Nom.*
@@ -127,7 +127,7 @@ class DatabaseConnector:
             logger.error(f"Erreur chargement composants: {e}")
             raise
 
-    def fetch_components_for_spec(self, spec_id: str) -> List[Tuple[str, str]]:
+    def fetch_components_for_spec(self, spec_id: str) -> list[tuple[str, str]]:
         """Récupère les composants (SubsId, NomLib) pour un SpecId."""
         query = """
             SELECT c.SubsId, n.NomLib
@@ -146,7 +146,7 @@ class DatabaseConnector:
             logger.error(f"Erreur récupération composants pour SpecId {spec_id}: {e}")
             return []
 
-    def get_spec_id_from_docpath(self, docpath: str) -> Optional[int]:
+    def get_spec_id_from_docpath(self, docpath: str) -> int | None:
         """Récupère le SpecId depuis un DocPath."""
         query = """
             SELECT sd.SpecId
@@ -165,12 +165,12 @@ class DatabaseConnector:
             logger.error(f"Erreur récupération SpecId pour {docpath}: {e}")
             return None
 
-    def validate_spec_ids(self, spec_ids: List[str]) -> List[str]:
+    def validate_spec_ids(self, spec_ids: list[str]) -> list[str]:
         """Valide une liste de SpecIds contre la base."""
         if not spec_ids:
             return []
 
-        placeholders = ','.join(['%s'] * len(spec_ids))
+        placeholders = ",".join(["%s"] * len(spec_ids))
         query = f"SELECT DISTINCT SpecId FROM Spec_Doc WHERE SpecId IN ({placeholders})"
 
         try:

@@ -1,8 +1,9 @@
 """Tests pour le module database."""
 
-import pytest
-from unittest.mock import Mock, patch, MagicMock
+from unittest.mock import Mock, patch
+
 import pandas as pd
+import pytest
 
 from extraction.database import DatabaseConfig, DatabaseConnector
 
@@ -26,7 +27,7 @@ class TestDatabaseConfig:
             port=3307,
             user="custom_user",
             password="custom_pass",
-            database="custom_db"
+            database="custom_db",
         )
         assert config.host == "remote-db"
         assert config.port == 3307
@@ -37,10 +38,10 @@ class TestDatabaseConfig:
         config = DatabaseConfig()
         params = config.get_connection_params()
 
-        expected_keys = {'host', 'port', 'user', 'password', 'database', 'charset'}
+        expected_keys = {"host", "port", "user", "password", "database", "charset"}
         assert set(params.keys()) == expected_keys
-        assert params['host'] == "localhost"
-        assert params['port'] == 3306
+        assert params["host"] == "localhost"
+        assert params["port"] == 3306
 
 
 class TestDatabaseConnector:
@@ -56,7 +57,7 @@ class TestDatabaseConnector:
         """Fixture pour le connecteur."""
         return DatabaseConnector(config)
 
-    @patch('extraction.database.mysql.connector.connect')
+    @patch("extraction.database.mysql.connector.connect")
     def test_connect_success(self, mock_connect, connector):
         """Test connexion réussie."""
         mock_connection = Mock()
@@ -67,7 +68,7 @@ class TestDatabaseConnector:
         assert result == mock_connection
         mock_connect.assert_called_once_with(**connector.config.get_connection_params())
 
-    @patch('extraction.database.mysql.connector.connect')
+    @patch("extraction.database.mysql.connector.connect")
     def test_connect_failure(self, mock_connect, connector):
         """Test échec de connexion."""
         mock_connect.side_effect = Exception("Connection failed")
@@ -75,7 +76,7 @@ class TestDatabaseConnector:
         with pytest.raises(Exception, match="Connection failed"):
             connector.connect()
 
-    @patch('extraction.database.mysql.connector.connect')
+    @patch("extraction.database.mysql.connector.connect")
     def test_context_manager(self, mock_connect, connector):
         """Test utilisation en context manager."""
         mock_connection = Mock()
@@ -87,29 +88,31 @@ class TestDatabaseConnector:
 
         mock_connection.close.assert_called_once()
 
-    @patch('extraction.database.pd.read_sql')
-    @patch('extraction.database.mysql.connector.connect')
+    @patch("extraction.database.pd.read_sql")
+    @patch("extraction.database.mysql.connector.connect")
     def test_load_spec_doc_mapping(self, mock_connect, mock_read_sql, connector):
         """Test chargement du mapping SpecId/DocPath."""
         mock_connection = Mock()
         mock_connect.return_value = mock_connection
 
         # Mock du DataFrame retourné
-        expected_df = pd.DataFrame({
-            'SpecId': [123456, 789012],
-            'DocId': [1, 2],
-            'DocPath': ['R123456.htm', 'R789012.htm']
-        })
+        expected_df = pd.DataFrame(
+            {
+                "SpecId": [123456, 789012],
+                "DocId": [1, 2],
+                "DocPath": ["R123456.htm", "R789012.htm"],
+            }
+        )
         mock_read_sql.return_value = expected_df
 
         result = connector.load_spec_doc_mapping()
 
         assert len(result) == 2
-        assert 'SpecId' in result.columns
-        assert 'DocPath' in result.columns
+        assert "SpecId" in result.columns
+        assert "DocPath" in result.columns
         mock_read_sql.assert_called_once()
 
-    @patch('extraction.database.mysql.connector.connect')
+    @patch("extraction.database.mysql.connector.connect")
     def test_fetch_components_for_spec(self, mock_connect, connector):
         """Test récupération des composants pour un SpecId."""
         mock_connection = Mock()
@@ -119,19 +122,19 @@ class TestDatabaseConnector:
 
         # Mock des résultats
         mock_cursor.fetchall.return_value = [
-            ('SUBS001', 'Paracetamol'),
-            ('SUBS002', 'Caféine')
+            ("SUBS001", "Paracetamol"),
+            ("SUBS002", "Caféine"),
         ]
 
         result = connector.fetch_components_for_spec("123456")
 
         assert len(result) == 2
-        assert result[0] == ('SUBS001', 'Paracetamol')
-        assert result[1] == ('SUBS002', 'Caféine')
+        assert result[0] == ("SUBS001", "Paracetamol")
+        assert result[1] == ("SUBS002", "Caféine")
         mock_cursor.execute.assert_called_once()
         mock_cursor.close.assert_called_once()
 
-    @patch('extraction.database.mysql.connector.connect')
+    @patch("extraction.database.mysql.connector.connect")
     def test_get_spec_id_from_docpath(self, mock_connect, connector):
         """Test récupération SpecId depuis DocPath."""
         mock_connection = Mock()
@@ -150,7 +153,7 @@ class TestDatabaseConnector:
         result = connector.get_spec_id_from_docpath("inexistant.htm")
         assert result is None
 
-    @patch('extraction.database.mysql.connector.connect')
+    @patch("extraction.database.mysql.connector.connect")
     def test_validate_spec_ids(self, mock_connect, connector):
         """Test validation des SpecIds."""
         mock_connection = Mock()

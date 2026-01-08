@@ -8,10 +8,8 @@ l'ensemble du processus d'extraction des données RCP.
 import logging
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
-from typing import Dict, List, Optional
 
-import pandas as pd
-from tqdm import tqdm # barres de progression
+from tqdm import tqdm  # barres de progression
 
 from .analytics import AnalyticsProcessor
 from .data_exporter import DataExporter
@@ -30,7 +28,7 @@ class RCPExtractor:
         db_config: DatabaseConfig,
         html_dir: Path,
         enable_images: bool = False,
-        max_workers: Optional[int] = None
+        max_workers: int | None = None,
     ):
         """
         Initialise l'extracteur RCP.
@@ -66,7 +64,7 @@ class RCPExtractor:
             self._elements_df = self.db_connector.load_elements_mapping()
             self._composants_data = self.db_connector.load_composants_global()
 
-    def get_valid_html_files(self, pattern: str = "R*.htm") -> List[Path]:
+    def get_valid_html_files(self, pattern: str = "R*.htm") -> list[Path]:
         """
         Récupère la liste des fichiers HTML valides.
 
@@ -82,18 +80,15 @@ class RCPExtractor:
         all_html_files = list(self.html_dir.glob(pattern))
 
         # Chemins valides basés sur DocPath
-        valid_docpaths = set(self._spec_doc_df['DocPath'].values)
+        valid_docpaths = set(self._spec_doc_df["DocPath"].values)
 
         # Filtrer seulement les fichiers présents dans la base
-        valid_files = [
-            file for file in all_html_files
-            if file.name in valid_docpaths
-        ]
+        valid_files = [file for file in all_html_files if file.name in valid_docpaths]
 
         logger.info(f"Fichiers HTML valides: {len(valid_files)}/{len(all_html_files)}")
         return valid_files
 
-    def process_single_file(self, html_file: Path) -> Optional[Dict]:
+    def process_single_file(self, html_file: Path) -> dict | None:
         """
         Traite un seul fichier HTML.
 
@@ -109,35 +104,37 @@ class RCPExtractor:
 
             # Récupérer le SpecId depuis le nom de fichier
             filename = html_file.name
-            spec_id_matches = self._spec_doc_df[
-                self._spec_doc_df['DocPath'] == filename
-            ]['SpecId'].values
+            spec_id_matches = self._spec_doc_df[self._spec_doc_df["DocPath"] == filename][
+                "SpecId"
+            ].values
 
             if len(spec_id_matches) == 0:
                 logger.warning(f"SpecId non trouvé pour {filename}")
                 return None
 
             spec_id = spec_id_matches[0]
-            rcp_data['cis'] = str(spec_id)
+            rcp_data["cis"] = str(spec_id)
 
             # Ajouter les composants
-            rcp_data['composants'] = self._composants_data.get(spec_id, [])
+            rcp_data["composants"] = self._composants_data.get(spec_id, [])
 
             # Ajouter l'élément
-            element_matches = self._elements_df[
-                self._elements_df['SpecId'] == spec_id
-            ]['ElmtNom'].values
+            element_matches = self._elements_df[self._elements_df["SpecId"] == spec_id][
+                "ElmtNom"
+            ].values
 
-            rcp_data['element'] = element_matches[0] if len(element_matches) > 0 else ""
+            rcp_data["element"] = element_matches[0] if len(element_matches) > 0 else ""
 
             # Traitement des images si activé
             if self.enable_images and self.image_processor:
                 # Traiter les images dans les sections
-                for section_key in ['securite_preclinique', 'precautions_emploi']:
+                for section_key in ["securite_preclinique", "precautions_emploi"]:
                     if section_key in rcp_data and isinstance(rcp_data[section_key], list):
                         processed_sections = []
                         for section_content in rcp_data[section_key]:
-                            processed_content = self.image_processor.process_images_in_html(section_content)
+                            processed_content = self.image_processor.process_images_in_html(
+                                section_content
+                            )
                             processed_sections.append(processed_content)
                         rcp_data[f"{section_key}_html"] = processed_sections
 
@@ -148,11 +145,8 @@ class RCPExtractor:
             return None
 
     def extract_to_jsonl(
-        self,
-        output_file: Path,
-        pattern: str = "R*.htm",
-        limit: Optional[int] = None
-    ) -> List[Dict]:
+        self, output_file: Path, pattern: str = "R*.htm", limit: int | None = None
+    ) -> list[dict]:
         """
         Extrait les données vers un fichier JSONL.
 
@@ -177,8 +171,7 @@ class RCPExtractor:
             # Traitement parallèle
             with ProcessPoolExecutor(max_workers=self.max_workers) as executor:
                 futures = [
-                    executor.submit(self.process_single_file, html_file)
-                    for html_file in html_files
+                    executor.submit(self.process_single_file, html_file) for html_file in html_files
                 ]
 
                 for future in tqdm(as_completed(futures), total=len(futures), desc="Extraction"):
@@ -203,8 +196,8 @@ class RCPExtractor:
         output_file: Path,
         csv_format: str = "basic",
         pattern: str = "R*.htm",
-        limit: Optional[int] = None
-    ) -> List[Dict]:
+        limit: int | None = None,
+    ) -> list[dict]:
         """
         Extrait les données vers un fichier CSV.
 
@@ -218,7 +211,7 @@ class RCPExtractor:
             Liste des données extraites
         """
         # Utiliser l'extraction JSONL comme base
-        temp_jsonl = output_file.with_suffix('.temp.jsonl')
+        temp_jsonl = output_file.with_suffix(".temp.jsonl")
         data_list = self.extract_to_jsonl(temp_jsonl, pattern, limit)
 
         # Export CSV selon le format
@@ -234,11 +227,7 @@ class RCPExtractor:
         logger.info(f"Extraction CSV ({csv_format}) terminée: {output_file}")
         return data_list
 
-    def extract_components_for_specs(
-        self,
-        spec_ids_file: Path,
-        output_csv: Path
-    ) -> Dict[str, str]:
+    def extract_components_for_specs(self, spec_ids_file: Path, output_csv: Path) -> dict[str, str]:
         """
         Extrait les composants pour une liste de SpecIds.
 
@@ -266,17 +255,13 @@ class RCPExtractor:
         # Export vers CSV
         self.exporter.export_components_to_csv(unique_components, output_csv)
 
-        logger.info(f"Extraction composants terminée: "
-                   f"{len(unique_components)} SubsIds uniques")
+        logger.info(f"Extraction composants terminée: {len(unique_components)} SubsIds uniques")
 
         return unique_components
 
     def generate_top_viewed_specs(
-        self,
-        analytics_csv: Path,
-        coverage_percent: float,
-        output_file: Path
-    ) -> List[int]:
+        self, analytics_csv: Path, coverage_percent: float, output_file: Path
+    ) -> list[int]:
         """
         Génère la liste des SpecIds les plus consultés.
 
@@ -297,12 +282,13 @@ class RCPExtractor:
         # Export vers fichier
         self.exporter.export_spec_ids_list(spec_ids, output_file)
 
-        logger.info(f"SpecIds top consultés générés: {len(spec_ids)} "
-                   f"pour {coverage_percent}% de couverture")
+        logger.info(
+            f"SpecIds top consultés générés: {len(spec_ids)} pour {coverage_percent}% de couverture"
+        )
 
         return spec_ids
 
-    def generate_extraction_statistics(self, data_list: List[Dict]) -> Dict:
+    def generate_extraction_statistics(self, data_list: list[dict]) -> dict:
         """
         Génère des statistiques sur l'extraction.
 
@@ -314,21 +300,19 @@ class RCPExtractor:
         """
         total_files = len(data_list)
         files_with_sections = sum(
-            1 for data in data_list
-            if data.get('securite_preclinique') or data.get('precautions_emploi')
+            1
+            for data in data_list
+            if data.get("securite_preclinique") or data.get("precautions_emploi")
         )
 
-        files_with_components = sum(
-            1 for data in data_list
-            if data.get('composants')
-        )
+        files_with_components = sum(1 for data in data_list if data.get("composants"))
 
         stats = {
-            'total_files_processed': total_files,
-            'files_with_sections': files_with_sections,
-            'files_with_components': files_with_components,
-            'extraction_success_rate': files_with_sections / total_files if total_files > 0 else 0,
-            'components_coverage': files_with_components / total_files if total_files > 0 else 0
+            "total_files_processed": total_files,
+            "files_with_sections": files_with_sections,
+            "files_with_components": files_with_components,
+            "extraction_success_rate": files_with_sections / total_files if total_files > 0 else 0,
+            "components_coverage": files_with_components / total_files if total_files > 0 else 0,
         }
 
         logger.info(f"Statistiques extraction: {stats}")

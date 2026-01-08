@@ -8,7 +8,6 @@ et extraire les médicaments les plus consultés.
 import logging
 import re
 from pathlib import Path
-from typing import List
 
 import pandas as pd
 
@@ -65,7 +64,7 @@ class AnalyticsProcessor:
             logger.error(f"Erreur préparation analytics depuis {csv_path}: {e}")
             raise
 
-    def get_specids_for_coverage(self, df: pd.DataFrame, coverage_percent: float) -> List[int]:
+    def get_specids_for_coverage(self, df: pd.DataFrame, coverage_percent: float) -> list[int]:
         """
         Récupère les SpecIds représentant un pourcentage de couverture donné.
 
@@ -94,7 +93,7 @@ class AnalyticsProcessor:
 
         return specids
 
-    def get_top_specids(self, df: pd.DataFrame, count: int) -> List[int]:
+    def get_top_specids(self, df: pd.DataFrame, count: int) -> list[int]:
         """
         Récupère les N SpecIds les plus consultés.
 
@@ -120,19 +119,21 @@ class AnalyticsProcessor:
             Dictionnaire avec les statistiques de base
         """
         summary = {
-            'total_specids': len(df),
-            'total_visites': df["Visites"].sum(),
-            'visites_moyenne': df["Visites"].mean(),
-            'visites_mediane': df["Visites"].median(),
-            'visites_max': df["Visites"].max(),
-            'visites_min': df["Visites"].min(),
-            'top_10_visites': df.head(10)["Visites"].sum(),
-            'top_10_pourcentage': df.head(10)["Pourcentage"].sum(),
-            'top_100_pourcentage': df.head(100)["Pourcentage"].sum() if len(df) >= 100 else 100.0
+            "total_specids": len(df),
+            "total_visites": df["Visites"].sum(),
+            "visites_moyenne": df["Visites"].mean(),
+            "visites_mediane": df["Visites"].median(),
+            "visites_max": df["Visites"].max(),
+            "visites_min": df["Visites"].min(),
+            "top_10_visites": df.head(10)["Visites"].sum(),
+            "top_10_pourcentage": df.head(10)["Pourcentage"].sum(),
+            "top_100_pourcentage": df.head(100)["Pourcentage"].sum() if len(df) >= 100 else 100.0,
         }
 
-        logger.info(f"Résumé analytics: {summary['total_specids']} SpecIds, "
-                   f"{summary['total_visites']:,} visites totales")
+        logger.info(
+            f"Résumé analytics: {summary['total_specids']} SpecIds, "
+            f"{summary['total_visites']:,} visites totales"
+        )
 
         return summary
 
@@ -148,8 +149,10 @@ class AnalyticsProcessor:
             DataFrame filtré
         """
         filtered_df = df[df["Visites"] >= min_visits].copy()
-        logger.info(f"Filtrage par seuil {min_visits} visites: "
-                   f"{len(filtered_df)}/{len(df)} SpecIds conservés")
+        logger.info(
+            f"Filtrage par seuil {min_visits} visites: "
+            f"{len(filtered_df)}/{len(df)} SpecIds conservés"
+        )
 
         return filtered_df
 
@@ -164,7 +167,7 @@ class AnalyticsProcessor:
         try:
             summary = self.get_analytics_summary(df)
 
-            with open(output_path, 'w', encoding='utf-8') as f:
+            with open(output_path, "w", encoding="utf-8") as f:
                 f.write("# Rapport Analytics - Consultations Médicaments\n\n")
                 f.write(f"Total SpecIds: {summary['total_specids']:,}\n")
                 f.write(f"Total visites: {summary['total_visites']:,}\n")
@@ -176,8 +179,10 @@ class AnalyticsProcessor:
                 f.write("## Top 20 des SpecIds les plus consultés\n\n")
                 top_20 = df.head(20)
                 for idx, row in top_20.iterrows():
-                    f.write(f"{idx+1:2d}. SpecId {row['specid']} - "
-                           f"{row['Visites']:,} visites ({row['Pourcentage']:.2f}%)\n")
+                    f.write(
+                        f"{idx + 1:2d}. SpecId {row['specid']} - "
+                        f"{row['Visites']:,} visites ({row['Pourcentage']:.2f}%)\n"
+                    )
 
             logger.info(f"Rapport analytics exporté: {output_path}")
 

@@ -7,7 +7,6 @@ et convertir les chemins relatifs en URLs absolues.
 
 import logging
 import re
-from typing import Optional
 
 logger = logging.getLogger(__name__)
 
@@ -15,17 +14,19 @@ logger = logging.getLogger(__name__)
 class ImageProcessor:
     """Processeur pour les images dans les documents RCP."""
 
-    def __init__(self, base_url: str = "https://cellar-c2.services.clever-cloud.com/info-medicaments/exports/images/"):
+    def __init__(
+        self,
+        base_url: str = "https://cellar-c2.services.clever-cloud.com/info-medicaments/exports/images/",
+    ):
         """
         Initialise le processeur d'images.
 
         Args:
             base_url: URL de base pour les images
         """
-        self.base_url = base_url.rstrip('/')
+        self.base_url = base_url.rstrip("/")
         self.img_pattern = re.compile(
-            r'<img([^>]*?)src="\.\.\/images\/([^"]+)"([^>]*?)>',
-            re.IGNORECASE
+            r'<img([^>]*?)src="\.\.\/images\/([^"]+)"([^>]*?)>', re.IGNORECASE
         )
 
     def process_images_in_html(self, html_content: str) -> str:
@@ -58,8 +59,8 @@ class ImageProcessor:
         processed_content = self.img_pattern.sub(replace_img, html_content)
 
         # Logger si des images ont été trouvées
-        if '<img' in processed_content and processed_content != html_content:
-            logger.debug(f"Images traitées dans le contenu HTML")
+        if "<img" in processed_content and processed_content != html_content:
+            logger.debug("Images traitées dans le contenu HTML")
 
         return processed_content
 
@@ -97,11 +98,11 @@ class ImageProcessor:
             return False
 
         # Vérifier le format de base
-        if not url.startswith(('http://', 'https://', self.base_url)):
+        if not url.startswith(("http://", "https://", self.base_url)):
             return False
 
         # Vérifier l'extension
-        valid_extensions = ('.jpg', '.jpeg', '.png', '.gif', '.svg', '.webp')
+        valid_extensions = (".jpg", ".jpeg", ".png", ".gif", ".svg", ".webp")
         return any(url.lower().endswith(ext) for ext in valid_extensions)
 
     def count_images_in_content(self, html_content: str) -> int:
@@ -117,7 +118,7 @@ class ImageProcessor:
         if not html_content:
             return 0
 
-        img_tags = re.findall(r'<img[^>]*>', html_content, re.IGNORECASE)
+        img_tags = re.findall(r"<img[^>]*>", html_content, re.IGNORECASE)
         return len(img_tags)
 
     def get_image_info(self, html_content: str) -> dict:
@@ -131,17 +132,17 @@ class ImageProcessor:
             Dictionnaire avec les informations sur les images
         """
         if not html_content:
-            return {'count': 0, 'urls': [], 'relative_count': 0, 'absolute_count': 0}
+            return {"count": 0, "urls": [], "relative_count": 0, "absolute_count": 0}
 
         all_urls = self.extract_image_urls(html_content)
-        relative_urls = [url for url in all_urls if url.startswith('../images/')]
-        absolute_urls = [url for url in all_urls if url.startswith(('http://', 'https://'))]
+        relative_urls = [url for url in all_urls if url.startswith("../images/")]
+        absolute_urls = [url for url in all_urls if url.startswith(("http://", "https://"))]
 
         return {
-            'count': len(all_urls),
-            'urls': all_urls,
-            'relative_count': len(relative_urls),
-            'absolute_count': len(absolute_urls),
-            'relative_urls': relative_urls,
-            'absolute_urls': absolute_urls
+            "count": len(all_urls),
+            "urls": all_urls,
+            "relative_count": len(relative_urls),
+            "absolute_count": len(absolute_urls),
+            "relative_urls": relative_urls,
+            "absolute_urls": absolute_urls,
         }
